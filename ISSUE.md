@@ -13,7 +13,7 @@ Versions: Hibernate Reactive `5.1.0.CR3` and `5.0.0.Final`, Hibernate ORM `8.0.0
 
 ## Reproducer
 
-https://github.com/<owner>/hibernate-reactive-pg-text-reproducer
+https://github.com/itbh-at/hibernate-reactive-pg-text-reproducer
 
 ```bash
 ./mvnw test
