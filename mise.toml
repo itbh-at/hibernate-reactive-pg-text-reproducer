@@ -1,0 +1,9 @@
+[tools]
+java = "temurin-25.0.5+8.0.LTS"
+maven = "3.9.16"
+
+[env]
+# Testcontainers uses the Docker-compatible API socket of the Podman machine.
+DOCKER_HOST = "unix://{{ exec(command='podman machine inspect --format {{.ConnectionInfo.PodmanSocket.Path}}') }}"
+TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = "/var/run/docker.sock"
+TESTCONTAINERS_RYUK_DISABLED = "true"
