@@ -46,7 +46,7 @@ It starts the persistence unit with `hibernate.hbm2ddl.auto=validate`.
 ## Cause
 
 `PostgreSqlReactiveInformationExtractorImpl#dataTypeCode(String)` returns `0` (`Types.NULL`) for every type name that is not in its list.
-`text`, `varchar` and `bpchar` are not in the list:
+`text` and `varchar` are not in the list:
 
 https://github.com/hibernate/hibernate-reactive/blob/d5537f8e25187915a32245a8dd8321e18bbe5635/hibernate-reactive-core/src/main/java/org/hibernate/reactive/provider/service/PostgreSqlReactiveInformationExtractorImpl.java#L145-L175
 
@@ -57,14 +57,12 @@ Over JDBC, PgJDBC reports `text` as `Types.VARCHAR`, so the type codes match.
 
 ## Proposed fix
 
-Map the character types as PgJDBC does:
+Map `text` and `varchar` to `Types.VARCHAR`, as PgJDBC does:
 
 ```java
 case "text":
 case "varchar":
     return Types.VARCHAR;
-case "bpchar":
-    return Types.CHAR;
 ```
 
 I can open a pull request with this change and a test.

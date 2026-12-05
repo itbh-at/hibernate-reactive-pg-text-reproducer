@@ -74,7 +74,8 @@ org.hibernate.tool.schema.spi.SchemaManagementException: Schema validation: wron
 [`PostgreSqlReactiveInformationExtractorImpl#dataTypeCode(String)`](https://github.com/hibernate/hibernate-reactive/blob/d5537f8e25187915a32245a8dd8321e18bbe5635/hibernate-reactive-core/src/main/java/org/hibernate/reactive/provider/service/PostgreSqlReactiveInformationExtractorImpl.java#L145-L175)
 maps the PostgreSQL type name (`udt_name`) to a JDBC type code.
 It knows `bool`, `float4`, `float8`, `int2`, `int4`, `int8`, `timestamptz`, `bytea` and four array types.
-Every other type name returns `0` (`Types.NULL`). This includes `text`, `varchar` and `bpchar`.
+Every other type name returns `0` (`Types.NULL`). This includes `text` and `varchar`.
+`char` columns are not affected: the query of the extractor renames `bpchar` to `CHAR`, so the type names match.
 
 [`ColumnDefinitions#hasMatchingType`](https://github.com/hibernate/hibernate-orm/blob/19511cf711c4e5e97c5ad9caf8fb51591d165358/hibernate-core/src/main/java/org/hibernate/tool/schema/internal/ColumnDefinitions.java#L33-L55)
 in Hibernate ORM accepts a column if one of these checks matches:
@@ -92,17 +93,13 @@ so check 1 matches.
 
 ## Proposed fix
 
-Map the character types in `dataTypeCode` as PgJDBC does:
+Map `text` and `varchar` to `Types.VARCHAR` in `dataTypeCode`, as PgJDBC does:
 
 ```java
 case "text":
 case "varchar":
     return Types.VARCHAR;
-case "bpchar":
-    return Types.CHAR;
 ```
-
-PgJDBC also maps `name` to `Types.VARCHAR` and `char` to `Types.CHAR`.
 
 ## Impact
 
